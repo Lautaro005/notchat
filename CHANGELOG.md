@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.10 — 2026-12-27
+
+A new look, a new icon and a faster start.
+
+- **New icon.** Notchat's icon is now a chat bubble shaped like a screen with its notch, holding the spark of the local assistant, on an iris square (the old orange-on-black one is gone). The menu bar icon follows the same shape.
+- **Redesign.** Calmer graphite neutrals in light and dark mode instead of violet-tinted greys, so iris is left for what's yours (your messages, the selected chat) and for the AI. The selected chat is tinted instead of floating, other people's bubbles sit on a soft grey wall without heavy outlines, the new mark heads the chat list, the empty state and the linking screen, and the linking steps are numbered in iris.
+- **Faster start.** The chat list appears as soon as the database answers: the window no longer waits for the assistant's history, the AI settings and a dozen event subscriptions, one after the other, before drawing anything. The notch panel loads only its own code (about a quarter of the app's), and Settings and Notes load the first time you open them.
+- **Lighter list updates.** When history arrives from the phone the chat list reloads many times; now only the chats that actually changed are drawn again.
+- **Keychain.** The database key is still read from the Keychain once per launch. The two password prompts after installing or updating come from macOS, because releases are signed ad-hoc: type your password and choose **Always Allow** both times, and that version won't ask again. The README explains it.
+
 ## 0.1.9 — 2026-11-27
 
 Delivery ticks, a notification sound and member profiles.

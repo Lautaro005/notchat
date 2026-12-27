@@ -36,6 +36,9 @@ Then open Notchat, go to **WhatsApp → Settings → Linked devices → Link a d
 > [!NOTE]
 > Releases are signed ad-hoc for now (not yet notarized by Apple). The installer verifies the checksum instead; the release pipeline is ready for Developer ID signing.
 
+> [!TIP]
+> **Keychain prompts.** The key that encrypts your data lives in the macOS Keychain. Because the app is signed ad-hoc, macOS treats each new version as a new app and asks for your Mac password, usually twice (once for the item's access list and once for its "partition"). Type it and choose **Always Allow** both times: that version won't ask again. It asks again after an update, until releases are signed with a Developer ID.
+
 ## Features
 
 |  |  |

@@ -3,12 +3,20 @@
 
 use crate::error::{Error, Result};
 use rand::Rng;
+#[cfg(target_os = "macos")]
 use security_framework::passwords::{get_generic_password, set_generic_password};
 
+#[cfg(target_os = "macos")]
 const SERVICE: &str = "app.notchat.desktop";
+#[cfg(target_os = "macos")]
 const ACCOUNT: &str = "db-key-v1";
 
 /// Returns the 256-bit database key as lowercase hex, creating it on first use.
+///
+/// Called once per launch: every Keychain read can make macOS ask for
+/// permission (Notchat is signed ad-hoc, so each new version is a "new" app
+/// to the Keychain until the user picks *Always Allow*).
+#[cfg(target_os = "macos")]
 pub fn db_key() -> Result<String> {
     if let Ok(bytes) = get_generic_password(SERVICE, ACCOUNT) {
         let key = String::from_utf8(bytes).map_err(|_| Error::Keychain("corrupt key".into()))?;
@@ -21,6 +29,12 @@ pub fn db_key() -> Result<String> {
     set_generic_password(SERVICE, ACCOUNT, key.as_bytes())
         .map_err(|e| Error::Keychain(e.to_string()))?;
     Ok(key)
+}
+
+/// There is no Keychain outside macOS: the key must be given another way.
+#[cfg(not(target_os = "macos"))]
+pub fn db_key() -> Result<String> {
+    Err(Error::Keychain("no keychain on this platform".into()))
 }
 
 pub fn generate_key() -> String {

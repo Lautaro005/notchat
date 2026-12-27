@@ -36,6 +36,9 @@ Después abrí Notchat y en el teléfono andá a **WhatsApp → Ajustes → Disp
 > [!NOTE]
 > Por ahora las versiones se firman ad-hoc (todavía sin notarizar por Apple). El instalador verifica el checksum; el pipeline ya está listo para firmar con Developer ID.
 
+> [!TIP]
+> **Pedidos del Llavero.** La clave que cifra tus datos vive en el Llavero de macOS. Como la app está firmada ad-hoc, macOS trata cada versión nueva como una app distinta y pide la contraseña de tu Mac, normalmente dos veces (una por la lista de acceso del ítem y otra por su «partición»). Escribila y elegí **Permitir siempre** las dos veces: esa versión no vuelve a preguntar. Vuelve a pedirla después de actualizar, hasta que las versiones se firmen con un Developer ID.
+
 ## Funciones
 
 |  |  |

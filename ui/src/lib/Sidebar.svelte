@@ -1,6 +1,7 @@
 <script lang="ts">
   import Avatar from "./Avatar.svelte";
   import Icon from "./Icon.svelte";
+  import Logo from "./Logo.svelte";
   import Ticks from "./Ticks.svelte";
   import {
     AI,
@@ -139,6 +140,7 @@
       </button>
       <h1>{t("side.archived")}</h1>
     {:else}
+      <span class="brand"><Logo size={24} tile /></span>
       <h1>{t("side.title")}</h1>
     {/if}
   </header>
@@ -355,6 +357,11 @@
   header .icon-btn {
     margin-left: -8px;
   }
+  .brand {
+    margin: 0 6px 3px 0;
+    filter: drop-shadow(0 1px 1.5px rgb(40 24 140 / 0.25));
+    pointer-events: none;
+  }
   h1 {
     margin: 0;
     font-family: var(--rounded);
@@ -509,8 +516,10 @@
     background: color-mix(in srgb, var(--bg-3) 70%, transparent);
   }
   .row.active {
-    background: var(--panel);
-    box-shadow: var(--shadow-s);
+    background: var(--accent-soft);
+  }
+  .row.active time {
+    color: var(--text-2);
   }
   .body {
     flex: 1;
