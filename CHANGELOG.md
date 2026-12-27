@@ -9,6 +9,7 @@ A new look, a new icon and a faster start.
 - **Faster start.** The chat list appears as soon as the database answers: the window no longer waits for the assistant's history, the AI settings and a dozen event subscriptions, one after the other, before drawing anything. The notch panel loads only its own code (about a quarter of the app's), and Settings and Notes load the first time you open them.
 - **Lighter list updates.** When history arrives from the phone the chat list reloads many times; now only the chats that actually changed are drawn again.
 - **Keychain.** The database key is still read from the Keychain once per launch. The two password prompts after installing or updating come from macOS, because releases are signed ad-hoc: type your password and choose **Always Allow** both times, and that version won't ask again. The README explains it.
+- **Dependencies.** `serde_json` 1.0.157 and `curve25519-dalek` 5.1.1 for new security advisories (RUSTSEC-2026-0620, -0649, -0650, -0659); `serde` and `pin-project-lite` off yanked versions.
 
 ## 0.1.9 — 2026-11-27
 
