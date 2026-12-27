@@ -169,8 +169,26 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 function refreshChats() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(async () => {
-    app.chats = await api.chats();
+    setChats(await api.chats());
   }, 120);
+}
+
+/** Replaces the chat list keeping the objects of chats that did not change,
+ *  so only the rows that changed render again (history imports reload the
+ *  list many times). */
+function setChats(next: Chat[]) {
+  const old = new Map(app.chats.map((c) => [c.jid, c]));
+  app.chats = next.map((n) => {
+    const o = old.get(n.jid);
+    return o && sameChat(o, n) ? o : n;
+  });
+}
+
+function sameChat(a: Chat, b: Chat): boolean {
+  for (const k in b) {
+    if (a[k as keyof Chat] !== b[k as keyof Chat]) return false;
+  }
+  return true;
 }
 
 async function refreshLists() {
@@ -461,55 +479,64 @@ async function refreshAi() {
 
 export async function init() {
   applyTheme(app.theme);
-  await on<Release>("update-available", (r) => (app.update = r));
-  await on<number>("history-progress", (p) => {
-    app.history = p >= 100 ? null : p;
-  });
-  await on<string>("picture-changed", (jid) => {
-    delete app.avatars[jid];
-  });
-  await on<string>("ai-token", (token) => {
-    app.ai.streaming += token;
-    app.tail++;
-  });
-  await on<boolean>("ai-busy", (busy) => {
-    app.ai.busy = busy;
-  });
-  await on<null>("ai-changed", () => void refreshAi());
-  await on<string>("open-chat", (jid) => void selectChat(jid));
-  await on<null>("auto-changed", async () => {
-    app.auto = await api.autoReply();
-  });
-  app.ai.config = await api.aiConfig();
-  app.auto = await api.autoReply();
-  await refreshAi();
-  await on<Status>("status", (s) => {
-    app.status = s;
-    if (s.link === "logged_out") {
-      app.selected = null;
-      app.messages = [];
-    }
-  });
-  await on<Message>("message", (m) => {
-    append(m);
-    if (m.chat_jid === app.selected && !m.from_me && document.hasFocus()) {
-      void api.markRead(m.chat_jid);
-    }
-  });
-  await on<{ chat_jid: string; id: string }>("message-changed", (c) => void refreshMessage(c.chat_jid, c.id));
-  await on<null>("chats-changed", () => {
-    refreshChats();
-    void refreshLists();
-    void reloadOlderAfterSync();
-  });
-  await on<{ done: number; total: number } | null>("history-backfill", (p) => {
-    app.backfill = p && p.total > 0 && p.done < p.total ? p : null;
-  });
+  // What the window needs to draw comes first and in parallel; the event
+  // listeners and the assistant's history follow without holding it up.
+  const listening = Promise.all([
+    on<Status>("status", (s) => {
+      app.status = s;
+      if (s.link === "logged_out") {
+        app.selected = null;
+        app.messages = [];
+      }
+    }),
+    on<Message>("message", (m) => {
+      append(m);
+      if (m.chat_jid === app.selected && !m.from_me && document.hasFocus()) {
+        void api.markRead(m.chat_jid);
+      }
+    }),
+    on<{ chat_jid: string; id: string }>("message-changed", (c) => void refreshMessage(c.chat_jid, c.id)),
+    on<null>("chats-changed", () => {
+      refreshChats();
+      void refreshLists();
+      void reloadOlderAfterSync();
+    }),
+  ]);
+  const [status, chats] = await Promise.all([api.status(), api.chats(), listening]);
+  app.status = status;
+  setChats(chats);
+  void (async () => {
+    await Promise.all([
+      on<Release>("update-available", (r) => (app.update = r)),
+      on<number>("history-progress", (p) => {
+        app.history = p >= 100 ? null : p;
+      }),
+      on<string>("picture-changed", (jid) => {
+        delete app.avatars[jid];
+      }),
+      on<string>("ai-token", (token) => {
+        app.ai.streaming += token;
+        app.tail++;
+      }),
+      on<boolean>("ai-busy", (busy) => {
+        app.ai.busy = busy;
+      }),
+      on<null>("ai-changed", () => void refreshAi()),
+      on<string>("open-chat", (jid) => void selectChat(jid)),
+      on<null>("auto-changed", async () => {
+        app.auto = await api.autoReply();
+      }),
+      on<{ done: number; total: number } | null>("history-backfill", (p) => {
+        app.backfill = p && p.total > 0 && p.done < p.total ? p : null;
+      }),
+      refreshLists(),
+      api.aiConfig().then((c) => (app.ai.config = c)),
+      api.autoReply().then((a) => (app.auto = a)),
+      refreshAi(),
+    ]);
+  })();
   window.addEventListener("focus", refreshOnReturn);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshOnReturn();
   });
-  app.status = await api.status();
-  app.chats = await api.chats();
-  await refreshLists();
 }

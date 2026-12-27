@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Logo from "./Logo.svelte";
   import { api } from "./api";
   import { app } from "./app.svelte";
   import { t } from "./i18n";
@@ -53,6 +54,7 @@
     </div>
 
     <div class="how">
+      <Logo size={44} tile />
       <h1>{t("pair.title")}</h1>
       {#if usePhone && status.pair_code}
         <p>{t("pair.codeHelp")}</p>
@@ -177,6 +179,10 @@
   .how {
     width: 300px;
   }
+  .how > :global(.logo) {
+    margin-bottom: 16px;
+    filter: drop-shadow(0 6px 12px rgb(40 24 140 / 0.22));
+  }
   h1 {
     margin: 0 0 14px;
     font-size: 22px;
@@ -207,8 +213,8 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--ink);
-    color: var(--on-ink);
+    background: var(--accent-soft);
+    color: var(--accent);
     font-size: 12px;
     font-weight: 600;
   }

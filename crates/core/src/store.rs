@@ -2310,6 +2310,53 @@ mod tests {
         assert_eq!(page[2].quote_text, "@Ana y @~Beto vienen?");
     }
 
+    /// Timing of the hot queries on a large account. Run with
+    /// `cargo test -p notchat-core --release -- --ignored big_account --nocapture`.
+    #[test]
+    #[ignore]
+    fn big_account_queries_are_fast() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Store::open(&dir.path().join("t.db"), &generate_key()).unwrap();
+        for i in 0..4000 {
+            let pn = format!("54911{i:06}@s.whatsapp.net");
+            let lid = format!("{}{i:06}@lid", 9000 + i % 7);
+            s.upsert_contact(&pn, &format!("Persona {i}"), false)
+                .unwrap();
+            s.upsert_contact(&pn, &format!("P{i}"), true).unwrap();
+            s.map_lid(&lid, &pn).unwrap();
+        }
+        for c in 0..1500 {
+            let group = c % 5 == 0;
+            let jid = if group {
+                format!("1203630{c:06}@g.us")
+            } else if c % 2 == 0 {
+                format!("{}{c:06}@lid", 9000 + c % 7)
+            } else {
+                format!("54911{c:06}@s.whatsapp.net")
+            };
+            for k in 0..60 {
+                let mut m = msg(
+                    &jid,
+                    &format!("{c}-{k}"),
+                    i64::from(c * 100 + k),
+                    "hola",
+                    k % 3 == 0,
+                );
+                m.sender_jid = format!("54911{:06}@s.whatsapp.net", (c * 7 + k) % 4000);
+                s.insert_message(&m, group).unwrap();
+            }
+        }
+        let t = std::time::Instant::now();
+        let chats = s.list_chats().unwrap();
+        println!("list_chats: {} chats in {:?}", chats.len(), t.elapsed());
+        let t = std::time::Instant::now();
+        let msgs = s.list_messages("1203630000000@g.us", None, 50).unwrap();
+        println!("list_messages: {} in {:?}", msgs.len(), t.elapsed());
+        let t = std::time::Instant::now();
+        let _ = s.get_chat("54911000001@s.whatsapp.net").unwrap();
+        println!("get_chat: {:?}", t.elapsed());
+    }
+
     #[test]
     fn delivery_ticks_only_go_up() {
         let dir = tempfile::tempdir().unwrap();

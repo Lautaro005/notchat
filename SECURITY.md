@@ -54,7 +54,11 @@ and [docs/security/controls.md](docs/security/controls.md).
   limited to WhatsApp, your local AI on `localhost`, web lookups you ask the
   assistant for, and downloads you start (llama.cpp and models, checksum-verified).
 - **Encrypted at rest.** Messages and the WhatsApp session are stored in SQLCipher
-  databases (AES-256). The 256-bit key is random and kept in the macOS Keychain.
+  databases (AES-256). The 256-bit key is random and kept in the macOS Keychain,
+  read once per launch and never written to disk. While releases are signed
+  ad-hoc, macOS asks for your password after each install or update before
+  handing the key to the new version; that prompt is the Keychain's own access
+  control, not Notchat's.
   Data files are readable only by your user (`0600`, folder `0700`).
 - **AI isolation.** Incoming messages are treated as untrusted. Auto-replies see only
   the chat they answer and have no tools: no internet, no other chats, no sending

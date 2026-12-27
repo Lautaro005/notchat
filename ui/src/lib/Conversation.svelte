@@ -4,6 +4,7 @@
   import ChatInfo from "./ChatInfo.svelte";
   import Composer from "./Composer.svelte";
   import Icon from "./Icon.svelte";
+  import Logo from "./Logo.svelte";
   import MediaView from "./MediaView.svelte";
   import ReactBar from "./ReactBar.svelte";
   import ReactionList from "./ReactionList.svelte";
@@ -381,9 +382,7 @@
 
 {#if !app.selected}
   <section class="blank" data-tauri-drag-region>
-    <div class="mark" aria-hidden="true">
-      <span class="b1"></span><span class="b2"></span>
-    </div>
+    <div class="mark"><Logo size={64} tile /></div>
     <strong>{t("chat.pick")}</strong>
     <span>{t("chat.pickHint")}</span>
   </section>
@@ -719,31 +718,8 @@
     background-image: var(--wall);
   }
   .mark {
-    position: relative;
-    width: 84px;
-    height: 64px;
-    margin-bottom: 18px;
-  }
-  .mark span {
-    position: absolute;
-    height: 30px;
-    border-radius: 15px;
-    box-shadow: var(--shadow-s);
-  }
-  .mark .b1 {
-    left: 0;
-    top: 0;
-    width: 58px;
-    background: var(--bubble);
-    box-shadow: var(--shadow-s), 0 0 0 1px var(--bubble-line);
-    border-top-left-radius: 6px;
-  }
-  .mark .b2 {
-    right: 0;
-    bottom: 0;
-    width: 66px;
-    background: var(--mine);
-    border-bottom-right-radius: 6px;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 10px 18px rgb(40 24 140 / 0.22));
   }
   .blank strong {
     font-family: var(--rounded);
@@ -1003,7 +979,7 @@
     padding: 7px 12px 7px;
     border-radius: var(--r);
     background: var(--bubble);
-    box-shadow: 0 1px 1.5px rgb(20 10 60 / 0.05), 0 0 0 1px var(--bubble-line);
+    box-shadow: 0 1px 2px rgb(18 18 40 / 0.07), 0 0 0 1px var(--bubble-line);
     font-size: 14px;
     line-height: 1.4;
     user-select: text;

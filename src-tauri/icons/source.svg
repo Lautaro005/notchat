@@ -1,5 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect x="100" y="100" width="824" height="824" rx="190" fill="#111113"/>
-  <path d="M392 100h240v52a44 44 0 0 1-44 44H436a44 44 0 0 1-44-44z" fill="#000"/>
-  <path d="M330 400a90 90 0 0 1 90-90h184a90 90 0 0 1 90 90v130a90 90 0 0 1-90 90H500l-104 86v-92a90 90 0 0 1-66-84z" fill="#ff6a2b"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a6bff"/>
+      <stop offset="1" stop-color="#4433cf"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.75">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#1c1160" flood-opacity="0.35"/>
+    </filter>
+    <mask id="cut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <!-- the notch: the bubble is a screen, the notch is where Notchat lives -->
+      <path d="M432 280h160v54a30 30 0 0 1-30 30H462a30 30 0 0 1-30-30z" fill="#000"/>
+      <!-- the spark: the local assistant -->
+      <path d="M512 436c10 50 32 72 82 82-50 10-72 32-82 82-10-50-32-72-82-82 50-10 72-32 82-82z" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
+  <g filter="url(#lift)">
+    <path mask="url(#cut)" fill="#fff" d="M348 310h328a116 116 0 0 1 116 116v156a116 116 0 0 1-116 116H440l-112 70c-10 6-22-3-19-14l18-66a116 116 0 0 1-95-114V426a116 116 0 0 1 116-116z"/>
+  </g>
 </svg>

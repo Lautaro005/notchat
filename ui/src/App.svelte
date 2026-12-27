@@ -4,13 +4,15 @@
   import Pairing from "./lib/Pairing.svelte";
   import Sidebar from "./lib/Sidebar.svelte";
   import Assistant from "./lib/Assistant.svelte";
-  import Settings from "./lib/Settings.svelte";
   import Overlays from "./lib/Overlays.svelte";
-  import Notes from "./lib/Notes.svelte";
   import { AI, NOTES, app, closeChat, init } from "./lib/app.svelte";
   import { api, native } from "./lib/api";
 
   let ready = $state(false);
+
+  // Opened now and then: loaded the first time they are needed.
+  const loadSettings = () => import("./lib/Settings.svelte");
+  const loadNotes = () => import("./lib/Notes.svelte");
 
   /** Links anywhere in the app open in the default browser. */
   function onLink(e: MouseEvent) {
@@ -73,13 +75,15 @@
       {#if app.selected === AI}
         <div class="card"><Assistant /></div>
       {:else if app.selected === NOTES}
-        <div class="card"><Notes /></div>
+        <div class="card">
+          {#await loadNotes() then { default: Notes }}<Notes />{/await}
+        </div>
       {:else}
         <Conversation />
       {/if}
     </div>
     {#if app.settingsOpen}
-      <Settings />
+      {#await loadSettings() then { default: Settings }}<Settings />{/await}
     {/if}
   {:else}
     <Pairing />
